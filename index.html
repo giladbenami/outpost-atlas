@@ -3973,14 +3973,10 @@ el('atlas-read-trigger').addEventListener('click',e=>{e.stopPropagation();setAtl
 
 function renderSpread(){if(!byId[current])return;renderPage();renderArticle();if(atlasReadingMode)renderAtlasReading()}
 function drawConnections(){
+ // Conceptual links remain in dossier data; no dashed lines on the map.
  if(!map||!mapReady)return;
- const o=byId[current];
- const data={type:'FeatureCollection',features:o?(o.related||[]).filter(id=>byId[id]).map(id=>({type:'Feature',geometry:{type:'LineString',coordinates:[o.coords,byId[id].coords]},properties:{}})):[]};
- if(map.getSource('connections'))map.getSource('connections').setData(data);
- else{
-  map.addSource('connections',{type:'geojson',data});
-  map.addLayer({id:'connections-line',type:'line',source:'connections',paint:{'line-color':({streets:'#111',satellite:'#9FE000',historic:'#E6372E'}[activeMap]||'#111'),'line-width':2,'line-opacity':.9,'line-dasharray':[2,3]}});
- }
+ if(map.getLayer('connections-line'))map.removeLayer('connections-line');
+ if(map.getSource('connections'))map.removeSource('connections');
 }
 function selectObject(id,fly=true){
  const o=byId[id];if(!o)return;
